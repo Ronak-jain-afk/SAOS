@@ -1,0 +1,10 @@
+config BR2_PACKAGE_GTKSOURCEVIEW4
+	bool "gtksourceview4"
+	depends on BR2_PACKAGE_LIBGTK3
+	select BR2_PACKAGE_LIBFRIBIDI
+	select BR2_PACKAGE_LIBXML2
+	help
+	  GtkSourceView 4 is a portable C library that extends GTK 3
+	  for multiline text editing with syntax highlighting.
+
+	  https://gitlab.gnome.org/GNOME/gtksourceview

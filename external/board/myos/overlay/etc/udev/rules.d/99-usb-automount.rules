@@ -1,0 +1,13 @@
+# Auto-mount USB storage partitions under /media/<label> and unmount on removal.
+# Match sd[b-z][0-9]* on multi-disk systems, plus sd[a][0-9]* when on USB
+# (e.g. QEMU where the root filesystem is /dev/vda so the first USB stick is /dev/sda1).
+SUBSYSTEM!="block", GOTO="usb_automount_end"
+KERNEL!="sd[a-z][0-9]*", GOTO="usb_automount_end"
+
+ACTION=="add", ENV{ID_FS_USAGE}!="filesystem", GOTO="usb_automount_end"
+ACTION=="add", KERNEL=="sd[b-z][0-9]*", RUN+="/usr/local/sbin/usb-automount add %k"
+ACTION=="add", KERNEL=="sda[0-9]*", ENV{ID_BUS}=="usb", RUN+="/usr/local/sbin/usb-automount add %k"
+
+ACTION=="remove", RUN+="/usr/local/sbin/usb-automount remove %k"
+
+LABEL="usb_automount_end"

@@ -1,0 +1,10 @@
+config BR2_PACKAGE_XCLIP
+	bool "xclip"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXMU
+	select BR2_PACKAGE_XLIB_LIBXT
+	help
+	  Command line interface to X selections (clipboard).
+
+	  https://github.com/astrand/xclip

@@ -1,0 +1,10 @@
+# Custom Buildroot external Kconfig options for MYOS
+
+menu "MYOS custom packages"
+source "$BR2_EXTERNAL_MYOS_PATH/package/dmenu/Config.in"
+source "$BR2_EXTERNAL_MYOS_PATH/package/gtksourceview4/Config.in"
+source "$BR2_EXTERNAL_MYOS_PATH/package/mousepad/Config.in"
+source "$BR2_EXTERNAL_MYOS_PATH/package/scrot/Config.in"
+source "$BR2_EXTERNAL_MYOS_PATH/package/tint2/Config.in"
+source "$BR2_EXTERNAL_MYOS_PATH/package/xclip/Config.in"
+endmenu

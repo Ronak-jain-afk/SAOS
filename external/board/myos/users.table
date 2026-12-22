@@ -1,0 +1,2 @@
+# <username> <uid> <group> <gid> <password> <home> <shell> <groups> <comment>
+student 1000 student 1000 =student /home/student /bin/sh wheel,audio,video,input,plugdev Student User

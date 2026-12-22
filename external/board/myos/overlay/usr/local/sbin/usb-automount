@@ -1,0 +1,101 @@
+#!/bin/sh
+# Helper script invoked by eudev to auto-mount and unmount removable storage partitions.
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+
+ACTION="${1:-}"
+DEVNAME="${2:-}"
+STATE_DIR="/run/usb-automount"
+
+[ -n "$ACTION" ] && [ -n "$DEVNAME" ] || exit 0
+
+case "$DEVNAME" in
+    sd[a-z][0-9]*)
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+
+DEVPATH="/dev/${DEVNAME}"
+STATE_FILE="${STATE_DIR}/${DEVNAME}"
+
+sanitize_label() {
+    printf '%s' "$1" | sed 's/[^A-Za-z0-9._-]/_/g; s/^_*//; s/_*$//'
+}
+
+case "$ACTION" in
+    add)
+        [ -b "$DEVPATH" ] || exit 0
+
+        # Never touch a device that is already mounted (e.g. rootfs)
+        if grep -q "^${DEVPATH} " /proc/mounts; then
+            exit 0
+        fi
+
+        LABEL="${ID_FS_LABEL:-}"
+        FSTYPE="${ID_FS_TYPE:-}"
+
+        if [ -z "$LABEL" ] && command -v blkid >/dev/null 2>&1; then
+            LABEL="$(blkid "$DEVPATH" 2>/dev/null | sed -n 's/.*LABEL="\([^"]*\)".*/\1/p')"
+        fi
+
+        SAFE_LABEL="$(sanitize_label "$LABEL")"
+        if [ -z "$SAFE_LABEL" ]; then
+            SAFE_LABEL="$DEVNAME"
+        fi
+
+        MOUNTPOINT="/media/${SAFE_LABEL}"
+        if grep -q " ${MOUNTPOINT} " /proc/mounts; then
+            MOUNTPOINT="/media/${SAFE_LABEL}-${DEVNAME}"
+        fi
+
+        mkdir -p "$MOUNTPOINT" "$STATE_DIR"
+
+        STU_UID="$(id -u student 2>/dev/null || echo 1000)"
+        STU_GID="$(id -g student 2>/dev/null || echo 1000)"
+
+        case "$FSTYPE" in
+            vfat)
+                mount -t vfat -o "noatime,uid=${STU_UID},gid=${STU_GID},umask=022,utf8" "$DEVPATH" "$MOUNTPOINT"
+                ;;
+            msdos)
+                mount -t msdos -o "noatime,uid=${STU_UID},gid=${STU_GID},umask=022" "$DEVPATH" "$MOUNTPOINT"
+                ;;
+            "")
+                mount -t auto -o "noatime,uid=${STU_UID},gid=${STU_GID},umask=022,utf8" "$DEVPATH" "$MOUNTPOINT" 2>/dev/null \
+                    || mount -t auto -o "noatime,uid=${STU_UID},gid=${STU_GID},umask=022" "$DEVPATH" "$MOUNTPOINT" 2>/dev/null \
+                    || mount -t auto -o "noatime" "$DEVPATH" "$MOUNTPOINT"
+                ;;
+            *)
+                mount -t "$FSTYPE" -o "noatime" "$DEVPATH" "$MOUNTPOINT"
+                ;;
+        esac
+
+        if [ $? -eq 0 ]; then
+            printf '%s\n' "$MOUNTPOINT" > "$STATE_FILE"
+        else
+            rmdir "$MOUNTPOINT" 2>/dev/null || true
+            exit 1
+        fi
+        ;;
+    remove)
+        MOUNTPOINT=""
+        if [ -f "$STATE_FILE" ]; then
+            MOUNTPOINT="$(cat "$STATE_FILE")"
+            rm -f "$STATE_FILE"
+        else
+            CANDIDATE="$(awk -v d="$DEVPATH" '$1 == d {print $2; exit}' /proc/mounts)"
+            case "$CANDIDATE" in
+                /media/*) MOUNTPOINT="$CANDIDATE" ;;
+            esac
+        fi
+
+        if [ -n "$MOUNTPOINT" ]; then
+            umount -l "$MOUNTPOINT" 2>/dev/null || umount "$MOUNTPOINT" 2>/dev/null || true
+            rmdir "$MOUNTPOINT" 2>/dev/null || true
+        fi
+        ;;
+esac
+
+exit 0

@@ -1,0 +1,54 @@
+# Upstream Buildroot clone (clone separately at tag 2026.02.3)
+/buildroot/
+
+# Out-of-tree Buildroot build output (host tools, build/, target/, images/)
+/output/
+
+# Downloaded source tarballs (if stored outside buildroot/dl/)
+/dl/
+
+# Local disk images, ISOs, and rootfs archives outside output/
+*.iso
+*.iso9660
+*.img
+*.ext2
+*.ext4
+*.cpio
+*.qcow2
+*.vmdk
+
+# Compressed source archives / build logs / QEMU sockets
+*.tar.gz
+*.tar.xz
+*.tar.bz2
+*.log
+*.sock
+
+# Intermediate object and backup files
+*.o
+*.a
+*.ppm
+*.bak
+*.orig
+*.rej
+*~
+
+# Python caches (helper/test scripts)
+__pycache__/
+*.py[cod]
+
+# Editor and OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local session handoff notes
+handoff.md
+
+# Note: intentionally tracked files include:
+# - external/ (BR2_EXTERNAL tree, defconfig, packages, patches, overlay, myos-welcome source & binary)
+# - scripts/ (build.sh, run-qemu.sh, run-iso.sh)
+# - README.md, AGENTS.md, LICENSE

@@ -1,0 +1,27 @@
+Fallback to XSetLocaleModifiers("@im=none") when XOpenIM() returns NULL.
+
+On minimal Buildroot rootfs images where PURGE_LOCALES strips
+/usr/share/X11/locale/compose.dir, libX11's _XimCheckIfLocalProcessing()
+fails when no @im= modifier is set, causing dmenu to exit with:
+  XOpenIM failed: could not open input device
+
+Calling XSetLocaleModifiers("@im=none") when XOpenIM() fails lets dmenu
+use libX11's built-in local input method cleanly without affecting systems
+that already have compose tables or an IM server.
+
+--- a/dmenu.c
++++ b/dmenu.c
+@@ -690,8 +690,11 @@
+ 	XSetClassHint(dpy, win, &ch);
+ 
+ 	/* input methods */
+-	if ((xim = XOpenIM(dpy, NULL, NULL, NULL)) == NULL)
+-		die("XOpenIM failed: could not open input device");
++	if ((xim = XOpenIM(dpy, NULL, NULL, NULL)) == NULL) {
++		XSetLocaleModifiers("@im=none");
++		if ((xim = XOpenIM(dpy, NULL, NULL, NULL)) == NULL)
++			die("XOpenIM failed: could not open input device");
++	}
+ 
+ 	xic = XCreateIC(xim, XNInputStyle, XIMPreeditNothing | XIMStatusNothing,
+ 	                XNClientWindow, win, XNFocusWindow, win, NULL);

@@ -1,0 +1,15 @@
+config BR2_PACKAGE_SCROT
+	bool "scrot"
+	depends on BR2_PACKAGE_XORG7
+	depends on !BR2_STATIC_LIBS # imlib2
+	select BR2_PACKAGE_IMLIB2
+	select BR2_PACKAGE_IMLIB2_PNG
+	select BR2_PACKAGE_IMLIB2_X
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXCOMPOSITE
+	select BR2_PACKAGE_XLIB_LIBXFIXES
+	select BR2_PACKAGE_XLIB_LIBXRANDR
+	help
+	  A minimalist command line screen capturing application for X11.
+
+	  https://github.com/resurrecting-open-source-projects/scrot
