@@ -51,4 +51,4 @@ handoff.md
 # Note: intentionally tracked files include:
 # - external/ (BR2_EXTERNAL tree, defconfig, packages, patches, overlay, myos-welcome source & binary)
 # - scripts/ (build.sh, run-qemu.sh, run-iso.sh)
-# - README.md, AGENTS.md, LICENSE
+# - README.md, LICENSE

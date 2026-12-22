@@ -53,7 +53,7 @@ A minimal, custom `x86_64` Linux desktop OS built from scratch with **Buildroot 
 
 ```text
 .
-├── AGENTS.md                           # Buildroot & project conventions
+├── LICENSE                             # Apache License 2.0
 ├── handoff.md                          # Phase-by-phase build & verification log
 ├── scripts/
 │   ├── build.sh                        # Configure myos_defconfig & build images
