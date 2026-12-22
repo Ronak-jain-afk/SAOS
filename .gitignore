@@ -17,6 +17,8 @@
 *.qcow2
 *.vmdk
 
+*.png
+
 # Compressed source archives / build logs / QEMU sockets
 *.tar.gz
 *.tar.xz
