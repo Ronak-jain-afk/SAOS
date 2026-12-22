@@ -1,6 +1,6 @@
 # MYOS 1.0 (Student Edition)
 
-A minimal, custom `x86_64` Linux desktop OS built from scratch with **Buildroot LTS `2026.02.3`** using a clean `BR2_EXTERNAL` tree (`MYOS`). It boots straight into a lightweight Openbox desktop as a non-root `student` user with `sudo`, USB auto-mounting, ALSA audio, a custom GTK 3 Control Center, and selective hardware firmware — packaged as a **162 MiB hybrid BIOS + UEFI Live ISO** that runs entirely from RAM.
+A minimal, custom `x86_64` Linux desktop OS built from scratch with **Buildroot LTS `2026.02.3`** using a clean `BR2_EXTERNAL` tree (`MYOS`). It boots straight into a lightweight Openbox desktop as a non-root `student` user with `sudo`, USB auto-mounting, ALSA audio, a custom GTK 3 Control Center, and selective hardware firmware  packaged as a **162 MiB hybrid BIOS + UEFI Live ISO** that runs entirely from RAM.
 
 ---
 
@@ -33,7 +33,7 @@ A minimal, custom `x86_64` Linux desktop OS built from scratch with **Buildroot 
   - **Audio & Power:** ALSA `Master` volume slider and mute toggle (`amixer`), plus confirmation-guarded `Reboot` (`sudo reboot`) and `Poweroff` (`sudo poweroff`) buttons.
   - **Wi-Fi:** Lightweight `iw` + `wpa_cli` / `wpa_supplicant` manager with on-demand scanning, deduplicated SSID list, security detection, password prompt, connect/disconnect, and graceful empty-state handling when no adapter is present.
 - **Audio & Networking**
-  - Plain ALSA (`alsa-lib` + `alsa-utils`: `alsamixer`, `amixer`, `aplay`, `speaker-test`, `alsactl`) — no PulseAudio or PipeWire.
+  - Plain ALSA (`alsa-lib` + `alsa-utils`: `alsamixer`, `amixer`, `aplay`, `speaker-test`, `alsactl`)  no PulseAudio or PipeWire.
   - Ethernet via `dhcpcd` + `eudev`.
   - Userspace Wi-Fi stack: `iw`, `wireless-regdb`, `wpa_supplicant` (`nl80211` + `wpa_cli`, no NetworkManager).
 - **Non-Root Security Model & USB Auto-Mounting**
@@ -45,7 +45,7 @@ A minimal, custom `x86_64` Linux desktop OS built from scratch with **Buildroot 
   - Initramfs linked into `bzImage` (`BR2_TARGET_ROOTFS_INITRAMFS=y`) so the OS runs entirely in RAM (`rootfs` / `tmpfs`).
   - Dual **BIOS (`i386-pc`) + UEFI (`x86_64-efi`)** GRUB `2.12` bootloader with branded 3-second boot menu (`MYOS 1.0 (Student Edition) - Live`).
   - Hybrid MBR + GPT El Torito ISO (`MYOS_LIVE`) repacked by `external/board/myos/post-image.sh` using `xorriso` and GRUB's `boot_hybrid.img`, so the same `.iso9660` boots from CD/DVD, QEMU, or raw USB via `dd`.
-  - Selective `linux-firmware` blobs (`20251011`) only — Intel/AMD GPUs (`i915`, `radeon`, `amdgpu`) and Intel/Realtek/Atheros Wi-Fi (`iwlwifi` 7265/8265/9xxx/22000/22260/6E, `rtl81xx`/`87xx`/`88xx`/`rtw88`/`rtw89`, `ath9k_htc` 9271, `ath10k` QCA9377) without bloating the ISO with unused firmware.
+  - Selective `linux-firmware` blobs (`20251011`) only  Intel/AMD GPUs (`i915`, `radeon`, `amdgpu`) and Intel/Realtek/Atheros Wi-Fi (`iwlwifi` 7265/8265/9xxx/22000/22260/6E, `rtl81xx`/`87xx`/`88xx`/`rtw88`/`rtw89`, `ath9k_htc` 9271, `ath10k` QCA9377) without bloating the ISO with unused firmware.
 
 ---
 
@@ -207,20 +207,20 @@ Replace `/dev/sdX` with your target USB block device (double-check with `lsblk` 
 
 ## Keyboard Shortcuts & Desktop Menu
 
-- **`Alt+Space`** — Open `dmenu_run` application launcher
-- **`Print`** — Take a screenshot with `scrot` (saved to `~/Pictures/screenshot-YYYYMMDD-HHMMSS.png`)
-- **`Alt+Tab` / `Alt+Shift+Tab`** — Cycle windows
-- **`Alt+F4`** — Close focused window
-- **`Win+F1`..`F4`** — Switch between desktops 1–4
-- **`Win+d`** — Toggle show desktop
-- **`Ctrl+Alt+F2`** — Switch to `tty2` console login (`root` fallback)
-- **Right-click desktop** — Open custom MYOS menu (`Terminal`, `Files`, `Editor`, `Control Center`, `Reboot`, `Poweroff`)
+- **`Alt+Space`**  Open `dmenu_run` application launcher
+- **`Print`**  Take a screenshot with `scrot` (saved to `~/Pictures/screenshot-YYYYMMDD-HHMMSS.png`)
+- **`Alt+Tab` / `Alt+Shift+Tab`**  Cycle windows
+- **`Alt+F4`**  Close focused window
+- **`Win+F1`..`F4`**  Switch between desktops 1–4
+- **`Win+d`**  Toggle show desktop
+- **`Ctrl+Alt+F2`**  Switch to `tty2` console login (`root` fallback)
+- **Right-click desktop**  Open custom MYOS menu (`Terminal`, `Files`, `Editor`, `Control Center`, `Reboot`, `Poweroff`)
 
 ---
 
 ## Hardware Notes & Caveats
 
-- **Real-hardware Wi-Fi drivers:** Selective Wi-Fi firmware blobs (`iwlwifi`, `rtw88`, `rtw89`, `rtlwifi`, `ath9k_htc`, `ath10k`), `iw`, `wireless-regdb`, and `wpa_supplicant` are already bundled in the ISO. However, the base QEMU kernel config leaves `CONFIG_WIRELESS` and `CONFIG_WLAN` unset — to enable live Wi-Fi on a laptop, add `CONFIG_CFG80211=y`, `CONFIG_MAC80211=y`, and the needed driver options (e.g., `CONFIG_IWLWIFI=m`, `CONFIG_RTW88=m`) to `external/board/myos/linux.fragment` and rebuild.
+- **Real-hardware Wi-Fi drivers:** Selective Wi-Fi firmware blobs (`iwlwifi`, `rtw88`, `rtw89`, `rtlwifi`, `ath9k_htc`, `ath10k`), `iw`, `wireless-regdb`, and `wpa_supplicant` are already bundled in the ISO. However, the base QEMU kernel config leaves `CONFIG_WIRELESS` and `CONFIG_WLAN` unset  to enable live Wi-Fi on a laptop, add `CONFIG_CFG80211=y`, `CONFIG_MAC80211=y`, and the needed driver options (e.g., `CONFIG_IWLWIFI=m`, `CONFIG_RTW88=m`) to `external/board/myos/linux.fragment` and rebuild.
 - **Control Center Wi-Fi privilege escalation:** `myos-welcome.c` currently invokes `iw`, `wpa_supplicant`, and `wpa_cli` directly (without `sudo`), which works as `root` and will need `sudo` wrapping when driving real Wi-Fi hardware as `student`.
 - **Hybrid ISO implementation note:** Buildroot `2026.02.3`'s `BR2_TARGET_ROOTFS_ISO9660_HYBRID` option only supports `ISOLINUX`. This project keeps GRUB 2 (`i386-pc` + `x86_64-efi`) and runs `external/board/myos/post-image.sh` with `xorriso` + GRUB's `boot_hybrid.img` to produce a genuine BIOS + UEFI hybrid ISO.
 - **Minor non-blocking warnings:** `Xorg.0.log` logs unresolved symbol warnings for unused fallback drivers `fbdev` and `vesa` (display runs cleanly on `modesetting`). `pcmanfm` and `mousepad` log minor icon/schema warnings because no target SVG icon theme (`librsvg`) is enabled.
@@ -229,6 +229,6 @@ Replace `/dev/sdX` with your target USB block device (double-check with `lsblk` 
 
 ## License
 
-This project's custom configuration, scripts, overlay, and `myos-welcome` source code are licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for full details.
+This project's custom configuration, scripts, overlay, and `myos-welcome` source code are licensed under the **Apache License 2.0**  see [LICENSE](LICENSE) for full details.
 
 Third-party software, the Linux kernel, Buildroot packages, and firmware blobs built into the image remain subject to their respective upstream licenses.
